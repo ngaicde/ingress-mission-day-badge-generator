@@ -244,12 +244,11 @@ ingress-mission-day-badge-generator/
 │   │   ├── assets.ts         # Template, overlay, and Orbitron font loader
 │   │   ├── keys.ts           # Platform-aware modifier formatting (macOS vs Windows/Linux)
 │   │   └── types.ts          # Core geometry, template, and style types
-│   ├── components/           # Stage, EditorToolbar, ImageList, Inspector, Checks, switches, …
-│   │   └── liquid-glass/     # Liquid Glass UI controls, copied verbatim: do not edit, copy again to update
+│   ├── components/           # Stage, EditorToolbar, ImageList, Inspector, Checks, SegmentedControl, Tray, …
 │   ├── i18n/                 # en · zh-Hans · zh-Hant · ja dictionaries & language store
 │   ├── fonts.ts              # Dynamic Google Fonts loader for Noto Sans JP / HK / SC
-│   ├── styles.css            # Tailwind, for the classes of the Liquid Glass UI controls alone
-│   ├── theme.ts              # MUI 9 theme, light/dark palettes, per-language CJK font stacks
+│   ├── styles.css            # Bundled Orbitron @font-face rules, tactical stage grid, and canvas layout
+│   ├── theme.ts              # MUI 9 theme modeled on ingress.com: obsidian/phosphor palettes, RES/ENL accents, CJK font stacks
 │   └── App.tsx               # Responsive shell, drag-and-drop, clipboard paste, shortcuts
 ├── server.go                 # Optional Go static server with SPA fallback & CSP headers
 └── wrangler.toml             # Cloudflare Workers static assets & custom domains
@@ -267,7 +266,7 @@ ingress-mission-day-badge-generator/
 
 - **Zero Image Uploads:** Photos stay strictly on your device; there is no backend API or image telemetry.
 - **External Requests:** The app code contains no analytics. The CSP allows only two external origins:
-  1. **Google Fonts** (`fonts.googleapis.com` and `fonts.gstatic.com`) for the UI font family (**Inter** + per-language **Noto Sans JP / HK / SC**).
+  1. **Google Fonts** (`fonts.googleapis.com` and `fonts.gstatic.com`) for the UI font families (**JetBrains Mono**, **Inter**, and per-language **Noto Sans JP / HK / SC**).
   2. **Cloudflare Web Analytics** (`static.cloudflareinsights.com` / `cloudflareinsights.com`), injected only if enabled on the Cloudflare zone.
 - **Local Storage:** Only preferences are persisted in `localStorage`: editor settings (`md-badge-studio:v2`), theme mode (`mui-mode`), and UI language (`md-lang`).
 - **Hardened Headers:** [`public/_headers`](public/_headers) and [`server.go`](server.go) enforce `default-src 'self'`, `worker-src 'none'`, `object-src 'none'`, `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, and strict `Referrer-Policy`.
@@ -277,8 +276,7 @@ ingress-mission-day-badge-generator/
 ## License & Disclaimer
 
 - Source code and bundled sample artwork are licensed under the **[MIT + NO CLAUDE License](LICENSE)**.
-- **Orbitron** (`public/fonts/Orbitron-*.ttf`), **Inter** and **Noto Sans** are licensed under the **[SIL Open Font License 1.1](public/fonts/OFL.txt)**.
-- The segmented controls and main buttons are **[Liquid Glass UI](https://github.com/bilalgursen/liquid-glass)** (MIT, see [its license](src/components/liquid-glass/LICENSE)), built on UI SDK (`@ui-sdk/core` and `@ui-sdk/react`, Apache-2.0).
+- **Orbitron** (`public/fonts/Orbitron-*.ttf`), **JetBrains Mono**, **Inter**, and **Noto Sans** are licensed under the **[SIL Open Font License 1.1](public/fonts/OFL.txt)**.
 - The Ingress Mission Day badge template (`public/templates/md-without-partner.png`) belongs to **Niantic Spatial, Inc.** and is excluded from the MIT + NO CLAUDE License (see **[NOTICE](NOTICE)**).
 
 **Ingress Mission Day Badge Generator** is an unofficial community tool and is not affiliated with, endorsed by, or sponsored by Niantic Spatial, Inc. *Ingress*, *Ingress Mission Day*, and associated artwork are trademarks and property of Niantic Spatial, Inc.
