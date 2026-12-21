@@ -12,7 +12,7 @@
 [![React & MUI](https://img.shields.io/badge/React_19_·_MUI_9-007fff?style=flat-square&logo=mui&logoColor=white)](https://mui.com)
 [![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)](https://vite.dev)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-f38020?style=flat-square&logo=cloudflare&logoColor=white)](wrangler.toml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/license-MITNC--1.0-22c55e?style=flat-square)](LICENSE)
 
 [Preview](#preview) · [Quick Guide](#quick-guide) · [Features](#features) · [Editor & Shortcuts](#editor--shortcuts) · [How It Works](#how-it-works) · [Development](#development) · [Deployment](#deployment) · [Architecture](#architecture) · [Privacy & Security](#privacy--security)
 
@@ -55,7 +55,7 @@ Everything (image decoding, canvas compositing, quality checks, and ZIP packagin
     <td align="center"><img src="docs/screenshots/badge-sample.png" width="200" alt="Exported 512×512 PNG badge for BEIJING 2027"></td>
   </tr>
 </table>
-<sub>Sample Beijing skyline artwork (<code>public/samples/beijing-skyline.svg</code>) is original artwork bundled under the MIT License.</sub>
+<sub>Sample Beijing skyline artwork (<code>public/samples/beijing-skyline.svg</code>) is original artwork bundled under the MIT + NO CLAUDE License.</sub>
 </div>
 
 ---
@@ -277,9 +277,11 @@ ingress-mission-day-badge-generator/
 
 ## License & Disclaimer
 
-- Source code and bundled sample artwork are licensed under the **[MIT License](LICENSE)**.
+- Source code and bundled sample artwork are licensed under the **[MIT + NO CLAUDE License](LICENSE)**.
 - **Orbitron** (`public/fonts/Orbitron-*.ttf`), **Inter** and **Noto Sans** are licensed under the **[SIL Open Font License 1.1](public/fonts/OFL.txt)**.
 - The segmented controls and main buttons are **[Liquid Glass UI](https://github.com/bilalgursen/liquid-glass)** (MIT, see [its license](src/components/liquid-glass/LICENSE)), built on UI SDK (`@ui-sdk/core` and `@ui-sdk/react`, Apache-2.0).
-- The Ingress Mission Day badge template (`public/templates/md-without-partner.png`) belongs to **Niantic Spatial, Inc.** and is excluded from the MIT License (see **[NOTICE](NOTICE)**).
+- The Ingress Mission Day badge template (`public/templates/md-without-partner.png`) belongs to **Niantic Spatial, Inc.** and is excluded from the MIT + NO CLAUDE License (see **[NOTICE](NOTICE)**).
 
 **Ingress Mission Day Badge Generator** is an unofficial community tool and is not affiliated with, endorsed by, or sponsored by Niantic Spatial, Inc. *Ingress*, *Ingress Mission Day*, and associated artwork are trademarks and property of Niantic Spatial, Inc.
+
+Earlier MIT releases and third-party contributions retain their [original MIT terms](LICENSE-MIT) where applicable. See [MITNC-1.0](https://mitnoclaude.org/) for the current project license.

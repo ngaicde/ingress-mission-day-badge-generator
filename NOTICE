@@ -1,4 +1,4 @@
-Third-party assets in this repository are not covered by the MIT license in LICENSE:
+Third-party assets in this repository are not covered by the MITNC license in LICENSE:
 
 - public/fonts/Orbitron-*.ttf: Orbitron, SIL Open Font License 1.1 (see public/fonts/OFL.txt).
 - src/components/liquid-glass: Liquid Glass UI, MIT, by its own authors (see the LICENSE file there).
