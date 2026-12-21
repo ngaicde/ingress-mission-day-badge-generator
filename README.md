@@ -7,7 +7,7 @@
 **Create submission-ready 512 × 512 PNG Ingress Mission Day badges from any photo, completely client-side.**
 
 [![Live App](https://img.shields.io/badge/live_app-md.ingress.observer-146c2e?style=flat-square&logo=googlechrome&logoColor=white)](https://md.ingress.observer/?sample)
-[![Release](https://img.shields.io/badge/release-v1.1.1-0ea5e9?style=flat-square)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/release-v1.2.0-0ea5e9?style=flat-square)](CHANGELOG.md)
 [![React & MUI](https://img.shields.io/badge/React_19_·_MUI_9-007fff?style=flat-square&logo=mui&logoColor=white)](https://mui.com)
 [![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)](https://vite.dev)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-f38020?style=flat-square&logo=cloudflare&logoColor=white)](wrangler.toml)
@@ -19,7 +19,7 @@
 
 ---
 
-An open-source web editor that frames photos inside the official **Ingress Mission Day** template (without partner logo), typesets the city or event name in **Orbitron**, runs pre-export checks, and outputs the **512 × 512 opaque PNG** required by Niantic Spatial.
+A browser-based editor that frames photos inside the official **Ingress Mission Day** template (without partner logo), typesets the city or event name in **Orbitron**, runs pre-export checks, and outputs the **512 × 512 opaque PNG** required by Niantic Spatial.
 
 Everything (image decoding, canvas compositing, quality checks, and ZIP packaging) runs locally in the browser on static assets with no upload server.
 

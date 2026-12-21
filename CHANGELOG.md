@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+The optional self-hosted server now uses Go 1.25 or later. Run `npm ci` and `npm run serve` for a local build. The Go server serves the same static assets with SPA fallback, security headers and immutable caching for hashed assets. Image processing stays in your browser.
+
+The project license is now MITNC-1.0. The template and third-party components retain their own terms.
+
 ## 1.1.1
 
 - The editor toolbar also stays on one row in windows 1200 to 1500 pixels wide.
