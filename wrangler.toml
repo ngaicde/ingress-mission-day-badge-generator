@@ -1,4 +1,4 @@
-# Cloudflare Workers (static assets). Deploy: `bun run deploy`, or push to main (GitHub Action).
+# Cloudflare Workers (static assets). Deploy: `npm run deploy`, or push to main (GitHub Action).
 name = "md-badge-generator"
 compatibility_date = "2026-12-01"
 

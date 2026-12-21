@@ -17,13 +17,11 @@
     "isolatedModules": true,
     "noEmit": true,
     "types": [
-      "vite/client",
-      "bun"
+      "vite/client"
     ]
   },
   "include": [
     "src",
-    "server.ts",
     "vite.config.ts"
   ]
 }

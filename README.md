@@ -8,7 +8,6 @@
 
 [![Live App](https://img.shields.io/badge/live_app-md.ingress.observer-146c2e?style=flat-square&logo=googlechrome&logoColor=white)](https://md.ingress.observer/?sample)
 [![Release](https://img.shields.io/badge/release-v1.1.1-0ea5e9?style=flat-square)](CHANGELOG.md)
-[![Bun](https://img.shields.io/badge/Bun-1.4.4-f472b6?style=flat-square&logo=bun&logoColor=white)](https://bun.sh)
 [![React & MUI](https://img.shields.io/badge/React_19_·_MUI_9-007fff?style=flat-square&logo=mui&logoColor=white)](https://mui.com)
 [![Vite](https://img.shields.io/badge/Vite-8-646cff?style=flat-square&logo=vite&logoColor=white)](https://vite.dev)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-f38020?style=flat-square&logo=cloudflare&logoColor=white)](wrangler.toml)
@@ -163,24 +162,24 @@ Every surface (the main canvas, queue thumbnails, 200 / 84 / 42 px previews, and
 
 ### Prerequisites
 
-- **[Bun](https://bun.sh) `1.4.4`** (tested runtime)
+- **Node.js 24+ and npm**
 
 ### Setup & Commands
 
 ```sh
 git clone https://github.com/ngaicde/ingress-mission-day-badge-generator.git
 cd ingress-mission-day-badge-generator
-bun install --frozen-lockfile
+npm ci
 ```
 
 | Command | Description |
 | --- | --- |
-| `bun run dev` | Start the Vite development server |
-| `bun run typecheck` | Run TypeScript type checking (`tsc --noEmit`) |
-| `bun run build` | Build the static bundle into `dist/` |
-| `bun run serve` | Build `dist/` and serve locally via `server.ts` (`PORT`, default `3000`) |
-| `bun run start` | Serve an existing `dist/` build via `server.ts` |
-| `bun run deploy` | Build and deploy to Cloudflare Workers (`wrangler deploy`) |
+| `npm run dev` | Start the Vite development server |
+| `npm run typecheck` | Run TypeScript type checking (`tsc --noEmit`) |
+| `npm run build` | Build the static bundle into `dist/` |
+| `npm run serve` | Build `dist/` and serve locally via `server.go` (`PORT`, default `3000`) |
+| `npm run start` | Serve an existing `dist/` build via `server.go` |
+| `npm run deploy` | Build and deploy to Cloudflare Workers (`wrangler deploy`) |
 
 ---
 
@@ -195,7 +194,7 @@ Production is deployed to **[md.ingress.observer](https://md.ingress.observer)**
 Deploy manually:
 
 ```sh
-bun run deploy
+npm run deploy
 ```
 
 Or automatically via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which installs, typechecks, and builds on every push/PR and deploys `master` when configured with:
@@ -209,13 +208,13 @@ If `CLOUDFLARE_API_TOKEN` is unset, CI still runs typecheck and build and skips 
 
 ### Self-Hosting
 
-Run the included Bun server:
+Run the included Go server (Go 1.25+):
 
 ```sh
-bun run build && PORT=3000 bun run start
+npm run build && PORT=3000 npm run start
 ```
 
-[`server.ts`](server.ts) guards against path traversal, handles SPA fallback to `index.html`, caches `assets/*` immutably, and sends strict security headers. Alternatively, serve `dist/` directly from Caddy, nginx, or any static file server with the same CSP headers.
+[`server.go`](server.go) guards against path traversal, handles SPA fallback to `index.html`, caches `assets/*` immutably, and sends strict security headers. Alternatively, serve `dist/` directly from Caddy, nginx, or any static file server with the same CSP headers.
 
 > [!NOTE]
 > The app enforces a strict CSP (`script-src 'self'`, `worker-src 'none'`, no `'unsafe-eval'`, no `'wasm-unsafe-eval'`, and no inline scripts). Preserve these headers when hosting behind a custom proxy or web server.
@@ -252,7 +251,7 @@ ingress-mission-day-badge-generator/
 │   ├── styles.css            # Tailwind, for the classes of the Liquid Glass UI controls alone
 │   ├── theme.ts              # MUI 9 theme, light/dark palettes, per-language CJK font stacks
 │   └── App.tsx               # Responsive shell, drag-and-drop, clipboard paste, shortcuts
-├── server.ts                 # Optional Bun static server with SPA fallback & CSP headers
+├── server.go                 # Optional Go static server with SPA fallback & CSP headers
 └── wrangler.toml             # Cloudflare Workers static assets & custom domains
 ```
 
@@ -271,7 +270,7 @@ ingress-mission-day-badge-generator/
   1. **Google Fonts** (`fonts.googleapis.com` and `fonts.gstatic.com`) for the UI font family (**Inter** + per-language **Noto Sans JP / HK / SC**).
   2. **Cloudflare Web Analytics** (`static.cloudflareinsights.com` / `cloudflareinsights.com`), injected only if enabled on the Cloudflare zone.
 - **Local Storage:** Only preferences are persisted in `localStorage`: editor settings (`md-badge-studio:v2`), theme mode (`mui-mode`), and UI language (`md-lang`).
-- **Hardened Headers:** [`public/_headers`](public/_headers) and [`server.ts`](server.ts) enforce `default-src 'self'`, `worker-src 'none'`, `object-src 'none'`, `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, and strict `Referrer-Policy`.
+- **Hardened Headers:** [`public/_headers`](public/_headers) and [`server.go`](server.go) enforce `default-src 'self'`, `worker-src 'none'`, `object-src 'none'`, `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, and strict `Referrer-Policy`.
 
 ---
 
