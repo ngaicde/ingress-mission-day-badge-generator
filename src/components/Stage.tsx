@@ -4,19 +4,19 @@ import CircularProgress from "@mui/material/CircularProgress";
 import Typography from "@mui/material/Typography";
 import { useColorScheme } from "@mui/material/styles";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useT } from "../i18n";
 import { MAX_ZOOM, MIN_ZOOM } from "../lib/actions";
 import { areaCenter, clamp, coverScale, fillTransform, rotateAt, zoomAt } from "../lib/geometry";
+import { combo, IS_MAC, MOD } from "../lib/keys";
 import { clipRect, drawPicture, drawScene } from "../lib/render";
 import { sceneFor } from "../lib/scene";
 import { commit, loadSample, selectActive, selectTemplate, setTransform, useStore, type Item } from "../lib/store";
 import type { Point, Transform } from "../lib/types";
-import { labelSx } from "./Rule";
-import { combo, IS_MAC, MOD } from "../lib/keys";
-import { GUIDE_RGB } from "../theme";
-import { useT } from "../i18n";
+import { DISPLAY, GUIDE_RGB, GUIDE_RGB_DARK, MONO } from "../theme";
+import { EyebrowPill } from "./Tray";
 
 /** Template units of pasteboard around the badge, so parts of the photo outside it stay visible and grabbable. */
-const PAD = 70;
+const PAD = 64;
 
 type Gesture = { start: Transform; pointers: Map<number, Point>; origin: Map<number, Point> };
 
@@ -64,20 +64,20 @@ export function Stage({ onEmptyClick }: { onEmptyClick: () => void }) {
       ctx.clearRect(0, 0, px, px);
       const k = px / (scene.size + PAD * 2);
       ctx.setTransform(k, 0, 0, k, PAD * k, PAD * k);
-      const { picture, transform: t, template } = scene;
+      const { picture, transform: tr, template } = scene;
       const S = scene.size;
       const unit = 1 / k;
-      const ink = dark ? "228,230,235" : "26,29,32"; // text color, used for guides
-      const acc = GUIDE_RGB;
+      const ink = dark ? "238,240,227" : "15,15,15";
+      const acc = dark ? GUIDE_RGB_DARK : GUIDE_RGB;
 
-      if (picture && t && ghost) {
+      if (picture && tr && ghost) {
         ctx.save();
         ctx.beginPath();
         ctx.rect(-PAD, -PAD, S + PAD * 2, S + PAD * 2);
         ctx.rect(0, 0, S, S);
         ctx.clip("evenodd");
         ctx.globalAlpha = 0.3;
-        drawPicture(ctx, picture, t, k);
+        drawPicture(ctx, picture, tr, k);
         ctx.restore();
       }
 
@@ -86,7 +86,7 @@ export function Stage({ onEmptyClick }: { onEmptyClick: () => void }) {
       drawScene(ctx, scene, k);
       ctx.restore();
 
-      if (picture && t && ghost && interacting) {
+      if (picture && tr && ghost && interacting) {
         ctx.save();
         ctx.beginPath();
         ctx.rect(0, 0, S, S);
@@ -94,12 +94,12 @@ export function Stage({ onEmptyClick }: { onEmptyClick: () => void }) {
         ctx.rect(a.x, a.y, a.w, a.h);
         ctx.clip("evenodd");
         ctx.globalAlpha = 0.28;
-        drawPicture(ctx, picture, t, k);
+        drawPicture(ctx, picture, tr, k);
         ctx.restore();
       }
 
       ctx.lineWidth = unit;
-      ctx.strokeStyle = `rgba(${ink},0.25)`;
+      ctx.strokeStyle = `rgba(${ink},0.3)`;
       ctx.strokeRect(0, 0, S, S);
 
       if (guides) {
@@ -120,7 +120,7 @@ export function Stage({ onEmptyClick }: { onEmptyClick: () => void }) {
         ctx.moveTo(a.x, c0.y);
         ctx.lineTo(a.x + a.w, c0.y);
         ctx.stroke();
-        ctx.strokeStyle = `rgba(${ink},0.14)`;
+        ctx.strokeStyle = `rgba(${ink},0.16)`;
         ctx.setLineDash([3 * unit, 5 * unit]);
         ctx.beginPath();
         ctx.moveTo(40, scene.text.centerY);
@@ -129,14 +129,14 @@ export function Stage({ onEmptyClick }: { onEmptyClick: () => void }) {
         ctx.restore();
       }
 
-      if (picture && t && interacting) {
+      if (picture && tr && interacting) {
         ctx.save();
-        ctx.translate(t.cx, t.cy);
-        ctx.rotate((t.rotation * Math.PI) / 180);
+        ctx.translate(tr.cx, tr.cy);
+        ctx.rotate((tr.rotation * Math.PI) / 180);
         ctx.strokeStyle = interacting ? `rgba(${acc},0.95)` : `rgba(${acc},0.4)`;
         ctx.lineWidth = unit * 1.5;
-        const w = picture.width * t.scale;
-        const h = picture.height * t.scale;
+        const w = picture.width * tr.scale;
+        const h = picture.height * tr.scale;
         ctx.strokeRect(-w / 2, -h / 2, w, h);
         ctx.restore();
       }
@@ -158,18 +158,18 @@ export function Stage({ onEmptyClick }: { onEmptyClick: () => void }) {
     const template = selectTemplate(s);
     return item && template && item.status === "ready" ? { s, item, template } : null;
   };
-  const clampZoom = (item: Item, area: { x: number; y: number; w: number; h: number }, t: Transform, anchor: Point, factor: number) => {
+  const clampZoom = (item: Item, area: { x: number; y: number; w: number; h: number }, tr: Transform, anchor: Point, factor: number) => {
     const base = coverScale(item, area, 0);
-    const f = clamp(t.scale * factor, base * MIN_ZOOM, base * MAX_ZOOM) / t.scale;
-    return zoomAt(t, anchor, f);
+    const f = clamp(tr.scale * factor, base * MIN_ZOOM, base * MAX_ZOOM) / tr.scale;
+    return zoomAt(tr, anchor, f);
   };
 
-  const snapTransform = (t: Transform, item: Item, area: { x: number; y: number; w: number; h: number }, threshold: number): Transform => {
+  const snapTransform = (tr: Transform, item: Item, area: { x: number; y: number; w: number; h: number }, threshold: number): Transform => {
     const c = areaCenter(area);
-    const right = Math.abs(((t.rotation % 90) + 90) % 90) < 0.01;
-    const quarter = Math.abs((((t.rotation % 180) + 180) % 180) - 90) < 0.01;
-    const hx = ((quarter ? item.height : item.width) * t.scale) / 2;
-    const hy = ((quarter ? item.width : item.height) * t.scale) / 2;
+    const right = Math.abs(((tr.rotation % 90) + 90) % 90) < 0.01;
+    const quarter = Math.abs((((tr.rotation % 180) + 180) % 180) - 90) < 0.01;
+    const hx = ((quarter ? item.height : item.width) * tr.scale) / 2;
+    const hy = ((quarter ? item.width : item.height) * tr.scale) / 2;
     const xs = [c.x, ...(right ? [area.x + hx, area.x + area.w - hx] : [])];
     const ys = [c.y, ...(right ? [area.y + hy, area.y + area.h - hy] : [])];
     const pick = (v: number, cands: number[]) => {
@@ -177,10 +177,10 @@ export function Stage({ onEmptyClick }: { onEmptyClick: () => void }) {
       for (const cand of cands) if (Math.abs(v - cand) <= threshold && (best === null || Math.abs(v - cand) < Math.abs(v - best))) best = cand;
       return best;
     };
-    const sx = pick(t.cx, xs);
-    const sy = pick(t.cy, ys);
+    const sx = pick(tr.cx, xs);
+    const sy = pick(tr.cy, ys);
     setSnapped((prev) => (prev.x === (sx === c.x) && prev.y === (sy === c.y) ? prev : { x: sx === c.x, y: sy === c.y }));
-    return { ...t, cx: sx ?? t.cx, cy: sy ?? t.cy };
+    return { ...tr, cx: sx ?? tr.cx, cy: sy ?? tr.cy };
   };
 
   const onPointerDown = (e: React.PointerEvent) => {
@@ -203,12 +203,11 @@ export function Stage({ onEmptyClick }: { onEmptyClick: () => void }) {
     if (ids.length === 1) {
       const p = g.pointers.get(ids[0])!;
       const o = g.origin.get(ids[0])!;
-      let t: Transform = { ...g.start, cx: g.start.cx + (p.x - o.x), cy: g.start.cy + (p.y - o.y) };
-      if (l.s.snap && !e.altKey) t = snapTransform(t, l.item, l.template.imageArea, (8 / cssSize) * view);
+      let tr: Transform = { ...g.start, cx: g.start.cx + (p.x - o.x), cy: g.start.cy + (p.y - o.y) };
+      if (l.s.snap && !e.altKey) tr = snapTransform(tr, l.item, l.template.imageArea, (8 / cssSize) * view);
       else setSnapped({ x: false, y: false });
-      setTransform(l.item.id, t);
+      setTransform(l.item.id, tr);
     } else {
-      // Two fingers: pan with the midpoint, pinch to zoom, twist to rotate.
       const [a, b] = ids;
       const p1 = g.pointers.get(a)!, p2 = g.pointers.get(b)!, o1 = g.origin.get(a)!, o2 = g.origin.get(b)!;
       const mid = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
@@ -216,10 +215,10 @@ export function Stage({ onEmptyClick }: { onEmptyClick: () => void }) {
       const d = Math.hypot(p2.x - p1.x, p2.y - p1.y);
       const d0 = Math.max(1, Math.hypot(o2.x - o1.x, o2.y - o1.y));
       const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x) - Math.atan2(o2.y - o1.y, o2.x - o1.x);
-      let t: Transform = { ...g.start, cx: g.start.cx + (mid.x - mid0.x), cy: g.start.cy + (mid.y - mid0.y) };
-      t = clampZoom(l.item, l.template.imageArea, t, mid, d / d0);
-      t = rotateAt(t, mid, (ang * 180) / Math.PI);
-      setTransform(l.item.id, t);
+      let tr: Transform = { ...g.start, cx: g.start.cx + (mid.x - mid0.x), cy: g.start.cy + (mid.y - mid0.y) };
+      tr = clampZoom(l.item, l.template.imageArea, tr, mid, d / d0);
+      tr = rotateAt(tr, mid, (ang * 180) / Math.PI);
+      setTransform(l.item.id, tr);
     }
   };
 
@@ -274,10 +273,7 @@ export function Stage({ onEmptyClick }: { onEmptyClick: () => void }) {
   const ready = active?.status === "ready";
 
   return (
-    <Box
-      ref={wrap}
-      sx={{ flex: 1, minHeight: 0, display: "grid", placeItems: "center", p: { xs: 1.5, md: 3 } }}
-    >
+    <Box ref={wrap} sx={{ flex: 1, minHeight: 0, display: "grid", placeItems: "center", p: { xs: 1, md: 2 } }}>
       <Box sx={{ position: "relative", width: cssSize, height: cssSize }}>
         <canvas
           ref={canvas}
@@ -292,12 +288,11 @@ export function Stage({ onEmptyClick }: { onEmptyClick: () => void }) {
           onDoubleClick={onDoubleClick}
         />
         {!active && (
-          // A plain column (not absolutely placed buttons), so nothing can overlap at any size.
-          // Container queries hide the optional lines when the drop area is small.
+          // Ingress.com tactical hero dropzone inside the badge aperture
           <Box
             data-layer="overlay"
             onClick={onEmptyClick}
-            sx={(t) => ({
+            sx={{
               position: "absolute",
               left: pct(area.x + PAD),
               top: pct(area.y + PAD),
@@ -308,34 +303,50 @@ export function Stage({ onEmptyClick }: { onEmptyClick: () => void }) {
               flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
-              gap: 1,
-              p: 1.5,
+              gap: 1.25,
+              p: 2,
               overflow: "hidden",
               textAlign: "center",
               cursor: "pointer",
-              borderRadius: "12px",
-              border: `1.5px dashed ${(t.vars ?? t).palette.text.disabled}`,
-              // Solid colors only: the empty photo area under this overlay is black.
-              bgcolor: "var(--surface)",
-              transition: "border-color .2s",
-              "&:hover": { borderColor: (t.vars ?? t).palette.text.primary },
-              "@container (max-height: 260px)": { "& .opt-tall": { display: "none" } },
+              borderRadius: "4px",
+              border: "1px dashed var(--ing-border-strong)",
+              bgcolor: "var(--ing-panel)",
+              transition: "border-color .18s ease, background-color .18s ease",
+              "&:hover": { borderColor: "var(--ing-res)" },
+              "@container (max-height: 250px)": { "& .opt-tall": { display: "none" } },
               "@container (max-height: 150px)": { "& .opt-mid": { display: "none" } },
-              "@container (max-width: 330px)": { "& .opt-wide": { display: "none" } },
-            })}
+              "@container (max-width: 320px)": { "& .opt-wide": { display: "none" } },
+            }}
           >
-            <Typography className="opt-tall" sx={labelSx}>
-              {t("stage.startHere")}
-            </Typography>
-            <Typography variant="h3" sx={{ fontSize: "clamp(22px, 8cqw, 44px)", lineHeight: 1.15 }}>
+            <EyebrowPill className="opt-tall">{t("stage.startHere")}</EyebrowPill>
+            <Typography
+              variant="h3"
+              sx={{
+                fontFamily: DISPLAY,
+                fontSize: "clamp(18px, 6.2cqw, 30px)",
+                fontWeight: 700,
+                lineHeight: 1.15,
+                letterSpacing: "0.06em",
+                textTransform: "uppercase",
+                color: "var(--ing-ink)",
+              }}
+            >
               {t("stage.dropPhoto")}
             </Typography>
-            <Typography className="opt-mid" variant="body2" color="textSecondary">
+            <Typography className="opt-mid" sx={{ fontFamily: MONO, color: "var(--ing-ink-75)", fontSize: 12.5 }}>
               {t("stage.orPaste", { key: combo(MOD, "V") })}
             </Typography>
-            {/* Equal-width pair: 1fr columns in a shrink-to-fit grid take the wider button's width. */}
-            <Box sx={{ display: "grid", gridAutoFlow: "column", gridAutoColumns: "1fr", gap: 1, mt: 0.5, "& .MuiButton-root": { whiteSpace: "nowrap" } }} onClick={(e) => e.stopPropagation()}>
-              {/* One strong color for the main action: choosing your own photos. The sample is secondary. */}
+            <Box
+              sx={{
+                display: "grid",
+                gridAutoFlow: "column",
+                gridAutoColumns: "1fr",
+                gap: 1,
+                mt: 0.5,
+                "& .MuiButton-root": { whiteSpace: "nowrap" },
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
               <Button className="opt-wide" variant="contained" size="small" onClick={onEmptyClick}>
                 {t("stage.choose")}
               </Button>
@@ -343,8 +354,11 @@ export function Stage({ onEmptyClick }: { onEmptyClick: () => void }) {
                 {t("stage.trySample")}
               </Button>
             </Box>
-            <Typography className="opt-tall" sx={{ ...labelSx, fontSize: 13, fontWeight: 400, color: "text.secondary", px: 2 }}>
-              JPEG · PNG · WebP · AVIF · GIF · TIFF · BMP · SVG · PSD
+            <Typography
+              className="opt-tall"
+              sx={{ fontFamily: MONO, fontSize: 10.5, color: "var(--ing-ink-55)", px: 1.5, letterSpacing: "0.04em" }}
+            >
+              JPEG · PNG · WEBP · AVIF · GIF · TIFF · BMP · SVG · PSD
             </Typography>
           </Box>
         )}
@@ -356,18 +370,22 @@ export function Stage({ onEmptyClick }: { onEmptyClick: () => void }) {
               top: "30%",
               transform: "translate(-50%,-50%)",
               display: "flex",
-              gap: 1.5,
+              gap: 1.25,
               alignItems: "center",
-              px: 2,
-              py: 1,
-              borderRadius: 999,
-              bgcolor: "primary.main",
-              color: "primary.contrastText",
-              fontSize: 13,
-              fontWeight: 500,
+              px: 1.75,
+              py: 0.875,
+              borderRadius: "4px",
+              bgcolor: "var(--ing-ink)",
+              color: "var(--ing-on-ink)",
+              border: "1px solid var(--ing-border-solid)",
+              fontFamily: MONO,
+              fontSize: 12,
+              fontWeight: 600,
+              textTransform: "uppercase",
+              letterSpacing: "0.06em",
             }}
           >
-            <CircularProgress size={14} color="inherit" /> {t("images.decoding")}
+            <CircularProgress size={13} color="inherit" /> {t("images.decoding")}
           </Box>
         )}
       </Box>

@@ -4,6 +4,7 @@ import Slider from "@mui/material/Slider";
 import Typography from "@mui/material/Typography";
 import { useEffect, useState } from "react";
 import { useT } from "../i18n";
+import { MONO } from "../theme";
 
 type Props = {
   label: string;
@@ -19,7 +20,7 @@ type Props = {
   onReset?: () => void;
 };
 
-/** Slider with a label and an editable value box. Double-click the label to reset. */
+/** Tactical slider with mono label and 4px framed editable numeric readout. Double-click label to reset. */
 export function LabeledSlider(p: Props) {
   const t = useT();
   const fmt = (v: number) => (p.display ? p.display(v) : String(Math.round(v * 100) / 100));
@@ -41,13 +42,19 @@ export function LabeledSlider(p: Props) {
 
   return (
     <Box>
-      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1 }}>
         <Typography
-          variant="body2"
-          color="textSecondary"
           onDoubleClick={p.onReset}
           title={p.onReset ? t("slider.resetHint") : undefined}
-          sx={{ userSelect: "none", cursor: p.onReset ? "pointer" : "default" }}
+          sx={{
+            fontFamily: MONO,
+            fontSize: 11.5,
+            fontWeight: 500,
+            color: "var(--ing-ink-75)",
+            userSelect: "none",
+            cursor: p.onReset ? "pointer" : "default",
+            "&:hover": p.onReset ? { color: "var(--ing-ink)" } : undefined,
+          }}
         >
           {p.label}
         </Typography>
@@ -55,13 +62,14 @@ export function LabeledSlider(p: Props) {
           sx={{
             display: "flex",
             alignItems: "center",
-            gap: 0.5,
-            px: 1.25,
-            height: 30,
-            borderRadius: 999,
-            bgcolor: "var(--surface)",
-            outline: "1.5px solid transparent",
-            "&:focus-within": { outlineColor: "currentColor" },
+            gap: 0.375,
+            px: 1,
+            height: 26,
+            borderRadius: "4px",
+            bgcolor: "var(--ing-well)",
+            border: "1px solid var(--ing-border-strong)",
+            transition: "border-color .16s ease",
+            "&:focus-within": { borderColor: "var(--ing-res)" },
           }}
         >
           <InputBase
@@ -70,13 +78,11 @@ export function LabeledSlider(p: Props) {
             onChange={(e) => setDraft(e.target.value.replace(/[^\d.\-]/g, ""))}
             onBlur={commitDraft}
             onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-            slotProps={{ input: { "aria-label": t("slider.value", { label: p.label }), inputMode: "decimal", style: { textAlign: "right" } } }}
-            sx={{ width: 50, fontSize: 13, fontWeight: 500, fontVariantNumeric: "tabular-nums" }}
+            slotProps={{ input: { "aria-label": t("slider.value", { label: p.label }), inputMode: "decimal", style: { textAlign: "right", padding: 0 } } }}
+            sx={{ width: 44, fontFamily: MONO, fontSize: 11.5, fontWeight: 600, color: "var(--ing-ink)", fontVariantNumeric: "tabular-nums" }}
           />
           {p.suffix && (
-            <Typography variant="caption" color="textSecondary">
-              {p.suffix}
-            </Typography>
+            <Typography sx={{ fontFamily: MONO, fontSize: 10.5, color: "var(--ing-ink-55)" }}>{p.suffix}</Typography>
           )}
         </Box>
       </Box>

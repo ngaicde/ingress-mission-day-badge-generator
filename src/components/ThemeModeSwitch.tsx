@@ -2,23 +2,25 @@ import DarkModeOutlined from "@mui/icons-material/DarkModeOutlined";
 import LightModeOutlined from "@mui/icons-material/LightModeOutlined";
 import SettingsBrightnessOutlined from "@mui/icons-material/SettingsBrightnessOutlined";
 import { useColorScheme } from "@mui/material/styles";
-import { GlassTabs } from "./liquid-glass/glass-tabs";
 import { useT } from "../i18n";
+import { SegmentedControl } from "./SegmentedControl";
 
-/** Light / System / Dark. MUI remembers the choice (localStorage "mui-mode"). */
+/** Light / System / Dark selector using StyleMoth's flat segmented pill. */
 export function ThemeModeSwitch() {
   const { mode, setMode } = useColorScheme();
   const t = useT();
   if (!mode) return null;
   return (
-    <GlassTabs
+    <SegmentedControl
       aria-label={t("theme.label")}
+      size="sm"
+      iconOnly
       value={mode}
-      onValueChange={setMode}
+      onChange={setMode}
       options={[
-        { value: "light", "aria-label": t("theme.light"), label: <span className="flex" title={t("theme.light")}><LightModeOutlined /></span> },
-        { value: "system", "aria-label": t("theme.system"), label: <span className="flex" title={t("theme.system")}><SettingsBrightnessOutlined /></span> },
-        { value: "dark", "aria-label": t("theme.dark"), label: <span className="flex" title={t("theme.dark")}><DarkModeOutlined /></span> },
+        { value: "light", "aria-label": t("theme.light"), title: t("theme.light"), label: <LightModeOutlined /> },
+        { value: "system", "aria-label": t("theme.system"), title: t("theme.system"), label: <SettingsBrightnessOutlined /> },
+        { value: "dark", "aria-label": t("theme.dark"), title: t("theme.dark"), label: <DarkModeOutlined /> },
       ]}
     />
   );

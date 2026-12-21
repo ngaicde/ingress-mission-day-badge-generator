@@ -8,10 +8,11 @@ import IconButton from "@mui/material/IconButton";
 import Slide from "@mui/material/Slide";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { dismissToast, useStore } from "../lib/store";
 import { useT } from "../i18n";
+import { dismissToast, useStore } from "../lib/store";
+import { MONO } from "../theme";
 
-/** Stacked notifications (MUI's Snackbar shows one at a time; deletions need their own Undo). */
+/** Stacked tactical notifications modeled on ingress.com's framed alert bar. */
 export function Toasts() {
   const tr = useT();
   const toasts = useStore((s) => s.toasts);
@@ -21,7 +22,7 @@ export function Toasts() {
       role="status"
       data-layer="toasts"
       aria-live="polite"
-      sx={{ position: "fixed", zIndex: (t) => t.zIndex.snackbar, right: 16, bottom: 16, left: { xs: 16, sm: "auto" }, maxWidth: { sm: 420 } }}
+      sx={{ position: "fixed", zIndex: (th) => th.zIndex.snackbar, right: 16, bottom: 16, left: { xs: 16, sm: "auto" }, maxWidth: { sm: 440 } }}
     >
       {toasts.map((t) => {
         const Icon = t.kind === "error" ? ErrorRounded : t.kind === "success" ? CheckCircleRounded : InfoRounded;
@@ -32,19 +33,21 @@ export function Toasts() {
                 display: "flex",
                 alignItems: "center",
                 gap: 1.25,
-                pl: 2,
+                pl: 1.5,
                 pr: 1,
-                py: 1,
-                borderRadius: "20px",
-                bgcolor: "background.paper",
-                color: "text.primary",
-                border: "1px solid var(--border)",
-                boxShadow: "0 12px 32px rgba(16,24,40,.12)",
-                ...th.applyStyles("dark", { boxShadow: "0 12px 32px rgba(0,0,0,.5)" }),
+                py: 0.875,
+                borderRadius: "4px",
+                bgcolor: "var(--ing-panel-elevated)",
+                color: "var(--ing-ink)",
+                border: "1px solid var(--ing-border-strong)",
+                borderLeftWidth: 3,
+                borderLeftColor: t.kind === "error" ? "error.main" : t.kind === "success" ? "var(--ing-enl)" : "var(--ing-res)",
+                boxShadow: "0 12px 32px rgba(0,0,0,.22)",
+                ...th.applyStyles("dark", { boxShadow: "0 12px 32px rgba(0,0,0,.65)" }),
               })}
             >
-              <Icon sx={{ fontSize: 20, color: t.kind === "error" ? "error.main" : t.kind === "success" ? "success.main" : "var(--accent)" }} />
-              <Typography variant="body2" sx={{ flex: 1, fontWeight: 500, py: 0.75 }}>
+              <Icon sx={{ fontSize: 18, color: t.kind === "error" ? "error.main" : t.kind === "success" ? "var(--ing-enl)" : "var(--ing-res)" }} />
+              <Typography sx={{ flex: 1, fontFamily: MONO, fontWeight: 500, fontSize: 12.5, py: 0.5 }}>
                 {t.text}
               </Typography>
               {t.action && (
@@ -55,12 +58,13 @@ export function Toasts() {
                     dismissToast(t.id);
                   }}
                   variant="contained"
+                  sx={{ minHeight: 28, px: 1.25, fontSize: 11.5 }}
                 >
                   {t.action.label}
                 </Button>
               )}
-              <IconButton size="small" aria-label={tr("toast.dismiss")} onClick={() => dismissToast(t.id)}>
-                <CloseRounded fontSize="small" />
+              <IconButton size="small" aria-label={tr("toast.dismiss")} onClick={() => dismissToast(t.id)} sx={{ width: 28, height: 28 }}>
+                <CloseRounded sx={{ fontSize: 16 }} />
               </IconButton>
             </Box>
           </Slide>

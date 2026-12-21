@@ -1,2 +1,4 @@
-/** Small secondary label ("I was feeling" style), used for section titles and meta text. */
-export const labelSx = { fontSize: 13, fontWeight: 500, color: "text.secondary", letterSpacing: 0 } as const;
+import { MONO } from "../theme";
+
+/** Small monospace secondary label used for section meta and hints. */
+export const labelSx = { fontFamily: MONO, fontSize: 11.5, fontWeight: 500, color: "var(--ing-ink-55)", letterSpacing: "0.03em" } as const;
