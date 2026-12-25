@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+The editor and setup instructions now link to the imisshoenn repository. Photo processing stays in your browser.
+
 ## 1.2.0
 
 The optional self-hosted server now uses Go 1.25 or later. Run `npm ci` and `npm run serve` for a local build. The Go server serves the same static assets with SPA fallback, security headers and immutable caching for hashed assets. Image processing stays in your browser.
