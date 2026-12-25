@@ -458,7 +458,7 @@ export default function App() {
           </Typography>
           <Stack direction="row" spacing={1.25} sx={{ alignItems: "center", flex: "none" }}>
             <Link
-              href={`https://github.com/ngaicde/ingress-mission-day-badge-generator/releases/tag/v${__APP_VERSION__}`}
+              href={`https://github.com/roastane/ingress-mission-day-badge-generator/releases/tag/v${__APP_VERSION__}`}
               target="_blank"
               rel="noopener"
               underline="none"
@@ -468,7 +468,7 @@ export default function App() {
               </TokenChip>
             </Link>
             <Link
-              href="https://github.com/ngaicde/ingress-mission-day-badge-generator"
+              href="https://github.com/roastane/ingress-mission-day-badge-generator"
               target="_blank"
               rel="noopener"
               underline="hover"

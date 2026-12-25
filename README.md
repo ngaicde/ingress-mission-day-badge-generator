@@ -167,7 +167,7 @@ Every surface (the main canvas, queue thumbnails, 200 / 84 / 42 px previews, and
 ### Setup & Commands
 
 ```sh
-git clone https://github.com/ngaicde/ingress-mission-day-badge-generator.git
+git clone https://github.com/roastane/ingress-mission-day-badge-generator.git
 cd ingress-mission-day-badge-generator
 npm ci
 ```
